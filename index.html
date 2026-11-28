@@ -1554,6 +1554,25 @@ main, section, header, footer{
 }
 .seo-intro{margin-top:14px;font-size:15px;line-height:1.75;opacity:.85}.seo-intro strong{font-weight:700}
 </style>
+<style>
+/* 시공사례 소개글 + 제목 크기 조정 (2026-11) */
+.album-desc{grid-column:1/-1;background:rgba(255,255,255,.55);border:1px solid rgba(155,116,71,.18);border-radius:22px;padding:22px 26px;margin:0 0 6px;font-size:15px;line-height:1.8;color:#3a2e24;word-break:keep-all;overflow-wrap:break-word}
+.album-desc p+p{margin-top:10px}
+.album-desc{box-sizing:border-box;min-width:0;max-width:100%}
+.gallery-box h2{font-size:clamp(24px,3.2vw,40px)!important;line-height:1.25!important;word-break:keep-all!important;overflow-wrap:break-word!important}
+.album-info h3{font-size:21px!important;line-height:1.4!important;margin-bottom:8px!important}
+.album-info{padding:22px 24px!important}
+@media(max-width:760px){
+  .gallery-box h2{font-size:22px!important;letter-spacing:0!important;margin-bottom:18px!important}
+  .gallery-box h2:after{width:48px!important;margin-top:10px!important}
+  .album-info{padding:16px 18px!important}
+  .album-info h3{font-size:16px!important;line-height:1.45!important;margin-bottom:6px!important}
+  .album-info p{font-size:11px!important}
+  .album-desc{font-size:14px;line-height:1.75;padding:16px 18px;border-radius:16px}
+  .photo-grid{grid-template-columns:minmax(0,1fr)!important}
+  .gallery-box h2{font-size:20px!important}
+}
+</style>
 </head>
 <body>
 <header>
@@ -2219,6 +2238,7 @@ function changeGalleryPage(page){
   renderAlbumPage(currentCat);
 }
 function renderAlbumPage(cat){
+  if(typeof catNames!=='undefined'&&catNames[cat])galleryTitle.textContent=catNames[cat];
   const albums=albumsCache[cat]||[];
   const per=galleryPerPage();
   const pages=Math.max(1,Math.ceil(albums.length/per));
@@ -2266,7 +2286,12 @@ function openAlbum(cat,i){
 galleryMode='photos';
 const albums=albumsCache[cat]||[];
 const album=albums[i];if(!album)return;
-currentPhotos=album.photos;galleryTitle.innerHTML=`${album.title}`;galleryBig.style.display='none';galleryList.className='photo-grid';galleryList.innerHTML=`<div style="grid-column:1/-1"><span class="back-btn" onclick="galleryMode='albums';renderAlbumPage('${cat}')">← BACK TO LIST</span></div>`+album.photos.map((p,idx)=>`<img src="${photoSrc(p)}" loading="lazy" decoding="async" onclick="openLightbox(${idx})">`).join('');
+currentPhotos=album.photos;galleryTitle.innerHTML=`${album.title}`;galleryBig.style.display='none';galleryList.className='photo-grid';galleryList.innerHTML=`<div style="grid-column:1/-1"><span class="back-btn" onclick="galleryMode='albums';renderAlbumPage('${cat}')">← BACK TO LIST</span></div>`+albumDescHtml(album)+album.photos.map((p,idx)=>`<img src="${photoSrc(p)}" loading="lazy" decoding="async" onclick="openLightbox(${idx})">`).join('');
+}
+function albumDescHtml(album){
+ if(!album||!album.desc)return '';
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ return '<div class="album-desc">'+String(album.desc).split(/\n+/).filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>';
 }
 function openLightbox(i){currentPhotoIndex=i;lightboxImg.src=photoFull(currentPhotos[i]);lightbox.style.display='flex'}
 function closeLightbox(){lightbox.style.display='none'}
