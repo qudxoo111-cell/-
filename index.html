@@ -1860,10 +1860,10 @@ function safeFileName(name){
 async function uploadImageToStorage(dataUrl,path){
   if(!storage) throw new Error('Firebase Storage가 연결되지 않았습니다.');
   const ref=storage.ref().child(path);
-  await ref.putString(dataUrl,'data_url',{contentType:'image/jpeg'});
+  await ref.putString(dataUrl,'data_url',{contentType:'image/jpeg',cacheControl:'public,max-age=31536000'});
   return await ref.getDownloadURL();
 }
-function resizeImageFile(file,maxSize=900,quality=0.72){
+function resizeImageFile(file,maxSize=1600,quality=0.85,maxChars=Infinity){
 return new Promise((resolve,reject)=>{
 const reader=new FileReader();
 reader.onerror=()=>reject(new Error('파일을 읽을 수 없습니다.'));
@@ -1871,42 +1871,39 @@ reader.onload=e=>{
 const img=new Image();
 img.onload=()=>{
 try{
-let w=img.width,h=img.height;
+let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
 const canvas=document.createElement('canvas');
 const ctx=canvas.getContext('2d');
 
+/* 요청한 크기(maxSize)·품질(quality)을 그대로 적용합니다.
+   예전에는 값과 상관없이 900px 이하·저화질로 강제 압축되어 갤러리 화질이 나빴습니다. */
 function draw(size){
   let nw=w,nh=h;
-  if(nw>nh){
-    if(nw>size){nh=Math.round(nh*(size/nw));nw=size;}
-  }else{
-    if(nh>size){nw=Math.round(nw*(size/nh));nh=size;}
-  }
+  const scale=Math.min(1,size/Math.max(nw,nh));
+  nw=Math.round(nw*scale);nh=Math.round(nh*scale);
   canvas.width=nw;
   canvas.height=nh;
-  ctx.clearRect(0,0,nw,nh);
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,nw,nh);
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
   ctx.drawImage(img,0,0,nw,nh);
 }
 
-let sizes=[900,760,640,520,420,360];
-let qualities=[0.72,0.6,0.48,0.36,0.28,0.2,0.14];
-let result='';
+draw(maxSize);
+let result=canvas.toDataURL('image/jpeg',quality);
 
-for(let s of sizes){
-  draw(s);
-  for(let q of qualities){
+/* Storage에 올리는 경우 용량 제한이 없으므로 그대로 사용.
+   (Storage 없이 DB에 직접 저장할 때만 maxChars로 용량을 줄입니다) */
+if(result.length>maxChars){
+  let size=maxSize,q=quality;
+  while(result.length>maxChars && size>320){
+    q=Math.max(0.5,q-0.08);
+    if(q<=0.5) size=Math.round(size*0.85);
+    draw(size);
     result=canvas.toDataURL('image/jpeg',q);
-    if(result.length<650000){
-      resolve(result);
-      return;
-    }
   }
 }
-
-draw(320);
-result=canvas.toDataURL('image/jpeg',0.1);
 resolve(result);
 }catch(err){
 reject(err);
@@ -1992,7 +1989,7 @@ const file=document.getElementById('blogThumb')?.files?.[0];
 let img='';
 let storagePath='';
 if(file){
-  const compressed=await resizeImageFile(file,760,0.6);
+  const compressed=await resizeImageFile(file,1400,0.85);
   if(storage){
     storagePath='blog/'+safeFileName(file.name);
     img=await uploadImageToStorage(compressed,storagePath);
@@ -2092,8 +2089,8 @@ try{
 
    // 모바일 목록에는 작은 썸네일만 먼저 표시하고,
    // 클릭 확대 시에만 큰 이미지를 불러오도록 분리 저장합니다.
-   const thumbData=await resizeImageFile(files[i],520,0.58);
-   const fullData=await resizeImageFile(files[i],1400,0.78);
+   const thumbData=await resizeImageFile(files[i],900,0.85);
+   const fullData=await resizeImageFile(files[i],2400,0.92);
 
    const baseName=safeFileName(files[i].name).replace(/\.[^.]+$/,'');
    const thumbPath='projects/'+cat+'/'+albumRef.id+'/thumbs/'+baseName+'.jpg';
@@ -2592,7 +2589,7 @@ async function addConstructionVideo(){
   let thumb=youtubeThumb(videoId), storagePath='';
   try{
     if(file){
-      const compressed=await resizeImageFile(file,760,0.65);
+      const compressed=await resizeImageFile(file,1280,0.85,storage?Infinity:650000);
       if(storage){
         storagePath='constructionVideos/'+safeFileName(file.name);
         thumb=await uploadImageToStorage(compressed,storagePath);
@@ -2710,7 +2707,7 @@ async function addLiveProgressImages(){
   try{
     let order=liveProgressCache.length ? Math.max(...liveProgressCache.map(it=>it.order||0))+1 : 0;
     for(const file of files){
-      const dataUrl=await resizeImageFile(file,900,0.72).catch(()=>readFile(file));
+      const dataUrl=await resizeImageFile(file,1800,0.88).catch(()=>readFile(file));
       const path='liveProgress/'+safeFileName(file.name);
       const url=await uploadImageToStorage(dataUrl,path);
       await db.collection('liveProgress').add({
