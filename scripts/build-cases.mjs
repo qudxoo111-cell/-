@@ -53,7 +53,7 @@ async function loadFromFirestore() {
       .map((p) => p.fields || {})
       .sort((a, b) => Number(val(a.order) || 0) - Number(val(b.order) || 0))
       .map((p) => ({ t: val(p.thumb) || val(p.src) || val(p.full), f: val(p.full) || val(p.src) || val(p.thumb) }));
-    albums.push({ id, cat: val(f.cat), title: val(f.title), date: val(f.date), ph: photos });
+    albums.push({ id, cat: val(f.cat), title: val(f.title), date: val(f.date), desc: val(f.desc), ph: photos });
   }
   return albums;
 }
@@ -83,6 +83,7 @@ h2{font-size:24px;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid
 .card:hover{transform:translateY(-4px)}
 .card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
 .card div{padding:18px 20px}.card h3{font-size:18px;margin-bottom:4px}.card p{font-size:13px;color:#7a6a5a}
+.story{background:#fffaf3;border-radius:20px;padding:24px 26px;margin:0 0 28px;max-width:860px;font-size:16px;line-height:1.85;color:#3a2e24}.story p+p{margin-top:10px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
 .photos a{display:block;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.12);background:#ddd}
 .photos img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -145,7 +146,9 @@ function casePage(a) {
   const url = `${SITE}/cases/${a.id}.html`;
   const n = a.ph.length;
   const title = `${a.title} ${cat.ko} 시공사례 | 디자인숲`;
-  const desc = `디자인숲이 직접 시공한 ${a.title} ${cat.ko} 사례입니다. 완성된 공간 사진 ${n}장을 확인해보세요. 인테리어 상담 ${PHONE}`;
+  const desc = a.desc
+    ? `${a.desc.replace(/\s+/g, ' ').slice(0, 120)} 디자인숲 상담 ${PHONE}`
+    : `디자인숲이 직접 시공한 ${a.title} ${cat.ko} 사례입니다. 완성된 공간 사진 ${n}장을 확인해보세요. 인테리어 상담 ${PHONE}`;
   const photos = a.ph
     .map((p, i) => `<a href="${esc(p.f)}" target="_blank" rel="noopener"><img src="${esc(p.t)}" alt="${esc(`${a.title} ${cat.ko} 시공 사진 ${i + 1}`)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></a>`)
     .join('\n');
@@ -154,6 +157,7 @@ function casePage(a) {
 <span class="tag">${esc(cat.en)}</span>
 <h1>${esc(a.title)} ${esc(cat.ko)}</h1>
 <p class="lead">디자인숲이 직접 설계·시공한 <strong>${esc(a.title)}</strong> ${esc(cat.ko)} 사례입니다.${a.date ? ` (등록일 ${esc(a.date)})` : ''} 완성된 공간 사진 ${n}장을 확인해보세요. 사진을 누르면 크게 볼 수 있습니다.</p>
+${a.desc ? `<div class="story">${a.desc.split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('\n')}</div>` : ''}
 <div class="photos">
 ${photos}
 </div>
