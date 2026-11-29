@@ -1,0 +1,29 @@
+name: 상담 신청 카톡 알림
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # 5분마다 (GitHub 사정에 따라 몇 분 늦어질 수 있음)
+  workflow_dispatch:
+
+concurrency:
+  group: kakao-notify
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 새 상담 신청을 카카오톡으로 보내기
+        env:
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+          KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+        run: node scripts/kakao-notify.mjs

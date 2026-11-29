@@ -2008,7 +2008,9 @@ async function saveInquiry(e){
    name:document.getElementById('name').value.trim(),
    phone:document.getElementById('phone').value.trim(),
    msg:document.getElementById('message').value.trim(),
-   date:new Date().toLocaleString()
+   date:new Date().toLocaleString(),
+   source:'homepage',
+   kakao:false
  };
 
  try{

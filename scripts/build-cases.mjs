@@ -219,6 +219,7 @@ function sitemap(albums) {
   const urls = [
     [`${SITE}/`, today, '1.0'],
     [`${SITE}/cases/`, today, '0.9'],
+    [`${SITE}/consult/`, today, '0.8'],
     ...albums.map((a) => [`${SITE}/cases/${a.id}.html`, a.date || today, '0.7']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
