@@ -41,6 +41,7 @@ input.in,textarea.in{width:100%;background:rgba(255,255,255,.07);border:1.5px so
 input.in:focus,textarea.in:focus{border-color:var(--ac);background:rgba(255,255,255,.1)}
 input.in::placeholder,textarea.in::placeholder{color:#8f857c}
 .hint{color:var(--mute);font-size:13px;margin-top:10px;line-height:1.6}
+.skip{display:inline-block;margin-top:18px;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .err{color:#ff9c8a;font-size:14px;margin-top:10px;min-height:20px}
 .sum{border-top:1px solid var(--line);margin-bottom:18px}
 .sum div{display:flex;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:16px}
@@ -93,9 +94,9 @@ let db=null;try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();}
 // 질문 목록 — 항목을 바꾸려면 여기만 고치면 됩니다.
 const Q=[
  {k:'업종',  q:'어떤 업종인가요?',        chips:['카페','음식점','스터디카페','학원','피부·뷰티','사무실','병원','주거(아파트·주택)'], ph:'직접 입력 (예: 필라테스)'},
- {k:'위치',  q:'공사할 곳은 어디인가요?',   ph:'예) 부평구 부평동 / 2층 상가', hint:'동네와 층수 정도만 적어 주셔도 돼요.'},
- {k:'공사금액',q:'생각하시는 공사금액은?',  chips:['2천만 원 이하','2천~5천만 원','5천만~1억 원','1억 원 이상','아직 모르겠어요'], ph:'직접 입력'},
- {k:'계약여부',q:'임대 계약은 하셨나요?',   chips:['계약 완료','계약 예정','자가 건물','알아보는 중']},
+ {k:'위치',  q:'공사할 곳은 어디인가요?',   ph:'예) 수원시 영통동 / 2층 상가', hint:'동네 정도만 적어 주셔도 돼요.', opt:true},
+ {k:'공사금액',q:'생각하시는 공사금액은?',  chips:['2천만 원 이하','2천~5천만 원','5천만~1억 원','1억 원 이상','아직 모르겠어요'], ph:'직접 입력', opt:true},
+ {k:'계약여부',q:'임대 계약은 하셨나요?',   chips:['계약 완료','계약 예정','자가 건물','알아보는 중'], opt:true},
  {k:'연락처',q:'연락받으실 번호를 남겨주세요', ph:'010-0000-0000', tel:true, name:true}
 ];
 const A={}; let i=0; let busy=false;
@@ -120,12 +121,14 @@ function render(){
       ${s.name?`<input class="in" id="nm" placeholder="성함 (선택)" value="${esc(A['성함']||'')}" style="margin-bottom:10px" autocomplete="name">`:''}
       ${s.ph?`<input class="in" id="v" placeholder="${esc(s.ph)}" value="${inChips?'':esc(v)}" ${s.tel?'type="tel" inputmode="tel" autocomplete="tel"':''}>`:''}
       ${s.hint?`<div class="hint">${s.hint}</div>`:''}
+      ${s.opt?`<a href="#" class="skip" id="skip">건너뛰기 · 나중에 통화로 알려드릴게요 →</a>`:''}
       <div class="err" id="err"></div></section>`;
     m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
       A[s.k]=b.dataset.v; const inp=$('#v'); if(inp) inp.value='';
       m.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
       setTimeout(next,260);
     });
+    const sk=$('#skip'); if(sk) sk.onclick=e=>{e.preventDefault(); delete A[s.k]; i++; render();};
     const inp=$('#v');
     if(inp){
       inp.oninput=()=>{ if(inp.value.trim()){A[s.k]=inp.value.trim(); m.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));} else if(!inChips) delete A[s.k]; };
@@ -149,7 +152,7 @@ function next(){
     const s=Q[i];
     if(s.name){const n=$('#nm'); if(n) A['성함']=n.value.trim();}
     const inp=$('#v'); if(inp&&inp.value.trim()) A[s.k]=inp.value.trim();
-    if(!A[s.k]){err(s.chips?'하나를 고르거나 직접 적어 주세요.':'내용을 적어 주세요.');return;}
+    if(!A[s.k]&&!s.opt){err(s.chips?'하나를 고르거나 직접 적어 주세요.':'내용을 적어 주세요.');return;}
     if(s.tel){const d=A[s.k].replace(/\D/g,''); if(d.length<9){err('연락받으실 번호를 정확히 적어 주세요.');return;}}
     i++; render(); return;
   }
@@ -158,7 +161,7 @@ function next(){
 async function submit(){
   if(!$('#agree').checked){err('개인정보 수집·이용에 동의해 주세요.');return;}
   busy=true; const b=$('#next'); b.disabled=true; b.textContent='접수 중…';
-  const lines=Q.slice(0,-1).map(s=>`${s.k}: ${A[s.k]}`);
+  const lines=Q.slice(0,-1).filter(s=>A[s.k]).map(s=>`${s.k}: ${A[s.k]}`);
   const item={
     id:'inq_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
     name:A['성함']||'(카드뉴스 상담)', phone:A['연락처'], msg:lines.join('\n'),
