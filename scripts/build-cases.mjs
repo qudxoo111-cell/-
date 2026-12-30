@@ -180,21 +180,24 @@ const crumbLd = (items) => ({
 });
 
 function casePage(a) {
-  const cat = CATS[a.cat] || { ko: '인테리어', en: 'PROJECT' };
+  const base = CATS[a.cat] || { ko: '인테리어', en: 'PROJECT' };
+  const full = /인테리어/.test(a.title);
+  const cat = base;
+  const name = full ? a.title : `${a.title} ${cat.ko}`;
   const url = `${SITE}/cases/${a.id}.html`;
   const n = a.ph.length;
-  const title = `${a.title} ${cat.ko} 시공사례 | 디자인숲`;
+  const title = `${name}${/시공사례/.test(name) ? '' : ' 시공사례'} | 디자인숲`;
   const desc = a.desc
     ? `${a.desc.replace(/\s+/g, ' ').slice(0, 120)} 디자인숲 상담 ${PHONE}`
     : `디자인숲이 직접 시공한 ${a.title} ${cat.ko} 사례입니다. 완성된 공간 사진 ${n}장을 확인해보세요. 인테리어 상담 ${PHONE}`;
   const photos = a.ph
-    .map((p, i) => `<a href="${esc(p.f)}" target="_blank" rel="noopener"><img src="${esc(p.t)}" alt="${esc(`${a.title} ${cat.ko} 시공 사진 ${i + 1}`)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></a>`)
+    .map((p, i) => `<a href="${esc(p.f)}" target="_blank" rel="noopener"><img src="${esc(p.t)}" alt="${esc(`${name} 시공 사진 ${i + 1}`)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></a>`)
     .join('\n');
   const body = `
 <p class="crumb"><a href="/">홈</a> › <a href="/cases/">시공사례</a> › <a href="/cases/#${a.cat}">${esc(cat.ko)}</a> › ${esc(a.title)}</p>
 <span class="tag">${esc(cat.en)}</span>
-<h1>${esc(a.title)} ${esc(cat.ko)}</h1>
-<p class="lead">디자인숲이 직접 설계·시공한 <strong>${esc(a.title)}</strong> ${esc(cat.ko)} 사례입니다.${a.date ? ` (등록일 ${esc(a.date)})` : ''} 완성된 공간 사진 ${n}장을 확인해보세요. 사진을 누르면 크게 볼 수 있습니다.</p>
+<h1>${esc(name)}</h1>
+<p class="lead">디자인숲이 직접 설계·시공한 <strong>${esc(name)}</strong> 사례입니다.${a.date ? ` (등록일 ${esc(a.date)})` : ''} 완성된 공간 사진 ${n}장을 확인해보세요. 사진을 누르면 크게 볼 수 있습니다.</p>
 ${a.desc ? `<div class="story">${a.desc.split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('\n')}</div>` : ''}
 <div class="photos">
 ${photos}
@@ -321,6 +324,13 @@ ${urls.map(([u, d, p]) => `  <url>\n    <loc>${esc(u)}</loc>\n    <lastmod>${d}<
 // ---------- 실행 ----------
 const src = process.argv[2];
 let albums = src ? loadFromFile(src) : await loadFromFirestore();
+// cases/extra.json: GitHub로 직접 넣은 시공사례. override:true 는 기존 사례의 제목·설명·사진을 바꿔 보여줌
+const extraFile = path.join(ROOT, 'cases', 'extra.json');
+for (const x of fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []) {
+  const old = albums.find((a) => a.id === x.id);
+  if (old) Object.assign(old, { title: x.title, desc: x.desc, ph: x.ph });
+  else if (!x.override) albums.push(x);
+}
 albums = albums
   .filter((a) => a && a.id && a.title && Array.isArray(a.ph) && a.ph.length)
   .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title, 'ko'));

@@ -2223,6 +2223,21 @@ let currentCat='',currentPhotos=[],currentPhotoIndex=0;
 function photoSrc(p){return typeof p==='string'?p:(p.thumb||p.src||p.full)}
 function photoFull(p){return typeof p==='string'?p:(p.full||p.src||p.thumb)}
 
+/* GitHub의 cases/extra.json 에 넣은 시공사례를 함께 보여줍니다 */
+let extraCases=null;
+async function applyExtraCases(cat,albums){
+ try{
+   if(!extraCases)extraCases=await (await fetch('/cases/extra.json',{cache:'no-cache'})).json();
+   const add=[];
+   for(const x of extraCases){
+     const photos=x.ph.map(p=>({thumb:p.t,full:p.f}));
+     const old=albums.find(a=>a.id===x.id);
+     if(old)Object.assign(old,{title:x.title,desc:x.desc,photos});
+     else if(!x.override&&x.cat===cat)add.push({id:x.id,cat:x.cat,title:x.title,desc:x.desc,date:x.date,photos,local:true});
+   }
+   return add.concat(albums);
+ }catch(e){console.warn('추가 시공사례 불러오기 실패',e);return albums;}
+}
 async function fetchAlbums(cat){
  if(!db){
    return JSON.parse(localStorage.getItem('albums_'+cat)||'[]');
@@ -2238,8 +2253,8 @@ async function fetchAlbums(cat){
      a.photos=ps.docs.map(p=>({id:p.id,...p.data()}));
      albums.push(a);
    }
-   albumsCache[cat]=albums;
-   return albums;
+   albumsCache[cat]=await applyExtraCases(cat,albums);
+   return albumsCache[cat];
  }catch(err){
    console.error('프로젝트 목록 불러오기 실패',err);
    albumsCache[cat]=[];
@@ -2362,6 +2377,7 @@ if(typeof videoAdminList!=='undefined'){
 async function deleteProjectAlbum(cat,i){
 const albums=albumsCache[cat]||await fetchAlbums(cat);
 const a=albums[i];if(!a)return;
+if(a.local){alert('이 시공사례는 GitHub로 등록되어 여기서 지울 수 없습니다. Claude에게 삭제를 요청해주세요.');return}
 if(!confirm('이 프로젝트를 삭제할까요?'))return;
 if(db){
  const albumRef=db.collection('albums').doc(a.id);
