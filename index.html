@@ -1572,13 +1572,17 @@ main, section, header, footer{
   .photo-grid{grid-template-columns:minmax(0,1fr)!important}
   .gallery-box h2{font-size:20px!important}
 }
+
+/* 메인 사진이 화면 폭과 관계없이 영역을 꽉 채우도록 + 상단 메뉴 스크롤바 제거 */
+.slide img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;}
+header{overflow:visible!important;}
 </style>
 </head>
 <body>
 <header>
   <div class="nav">
     <div class="logo-wrap" onclick="goHome()" title="메인 첫 화면으로 이동"><div class="logo-mark">D</div><div class="logo">DESIGN SOOP<small>디자인숲</small></div></div>
-    <nav class="menu"><a href="#" onclick="goHome();return false;">홈</a><a href="#blog">블로그</a><a href="#constructionVideo">시공영상</a><a href="#project">시공사례</a><a href="#about">회사소개</a><a href="#contact">상담문의</a></nav>
+    <nav class="menu"><a href="#" onclick="goHome();return false;">홈</a><a href="#constructionVideo">시공영상</a><a href="#project">시공사례</a><a href="#about">회사소개</a><a href="#blog">블로그</a><a href="#contact">상담문의</a></nav>
     <div class="hamb" onclick="toggleMenu()">☰</div>
   </div>
 </header>
@@ -1586,10 +1590,10 @@ main, section, header, footer{
 <div class="side-menu" id="sideMenu">
   <div class="close" onclick="toggleMenu()">×</div>
   <a href="#" onclick="toggleMenu();goHome();return false;">홈</a>
-  <a href="#blog" onclick="toggleMenu()">블로그</a>
   <a href="#constructionVideo" onclick="toggleMenu()">시공영상</a>
   <a href="#project" onclick="toggleMenu()">시공사례</a>
   <a href="#about" onclick="toggleMenu()">회사소개</a>
+  <a href="#blog" onclick="toggleMenu()">블로그</a>
   <a href="#contact" onclick="toggleMenu()">상담문의</a>
 </div>
 
@@ -1629,14 +1633,6 @@ main, section, header, footer{
   </div>
 </div>
 
-
-<section class="blog reveal" id="blog">
-  <div class="wrap">
-    <div class="title-row"><div><h2 class="title">BLOG</h2><div class="title-line"></div></div></div>
-    <div class="blog-grid" id="blogGrid"></div>
-    <div class="blog-pagination" id="blogPagination"></div>
-  </div>
-</section>
 
 <section class="video-section reveal" id="constructionVideo" style="display:none">
   <div class="video-layout">
@@ -1704,6 +1700,17 @@ main, section, header, footer{
   </div>
 </section>
 
+<!-- INFO:START -->
+<!-- INFO:END -->
+
+<section class="blog reveal" id="blog">
+  <div class="wrap">
+    <div class="title-row"><div><h2 class="title">BLOG</h2><div class="title-line"></div></div></div>
+    <div class="blog-grid" id="blogGrid"></div>
+    <div class="blog-pagination" id="blogPagination"></div>
+  </div>
+</section>
+
 <section class="contact reveal" id="contact">
   <div class="contact-grid">
     <div>
@@ -1712,7 +1719,7 @@ main, section, header, footer{
       <div class="info">
         <p><b>디자인숲</b></p>
         <p>전화: 010-6481-0856</p>
-        <p>주소: 인천시 부평구 부평동910-7 102호</p>
+        <p>주소: 인천시 부평구 부평동 910-7 102호</p>
         <p>사업자번호: 689-12-02371</p>
       </div>
     </div>
@@ -2094,7 +2101,7 @@ blogCurrentPage=Math.min(Math.max(1,page),totalPages);
 const start=(blogCurrentPage-1)*blogPerPage;
 const pagePosts=blogAllPosts.slice(start,start+blogPerPage);
 
-blogGrid.innerHTML=pagePosts.length?pagePosts.map(x=>`<article class="blog-card reveal-item" onclick="window.open('${x.url}','_blank')"><img src="${x.img}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=85'"><div class="txt"><h3>${x.title}</h3><div class="desc">${x.desc||''}</div><div class="domain">blog.naver.com</div></div></article>`).join(''):`<article class="blog-card reveal-item" onclick="window.open('https://blog.naver.com/de-for','_blank')"><img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=85" loading="lazy"><div class="txt"><h3>디자인숲 블로그</h3><div class="desc">인테리어 시공 사례와 실전 정보를 확인해보세요.</div><div class="domain">blog.naver.com</div></div></article>`;
+blogGrid.innerHTML=pagePosts.length?pagePosts.map(x=>`<article class="blog-card reveal-item" onclick="window.open('${x.url}','_blank')"><img src="${x.img}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=85'"><div class="txt"><h3>${x.title}</h3>${x.desc&&x.desc.trim()!=='블로그 내용을 확인해보세요.'?`<div class="desc">${x.desc}</div>`:''}<div class="domain">blog.naver.com</div></div></article>`).join(''):`<article class="blog-card reveal-item" onclick="window.open('https://blog.naver.com/de-for','_blank')"><img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=85" loading="lazy"><div class="txt"><h3>디자인숲 블로그</h3><div class="desc">인테리어 시공 사례와 실전 정보를 확인해보세요.</div><div class="domain">blog.naver.com</div></div></article>`;
 
 renderBlogPagination(totalPages);
 activateMotionItems();

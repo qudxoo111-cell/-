@@ -63,6 +63,39 @@ function loadFromFile(file) {
   return j.out || j;
 }
 
+// ---------- 인테리어 정보 글 (posts/*.md) ----------
+function loadPosts() {
+  const dir = path.join(ROOT, 'posts');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => /^[a-z0-9][a-z0-9-]*\.md$/.test(f) && f !== 'index.md')
+    .map((f) => {
+      const m = fs.readFileSync(path.join(dir, f), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+      if (!m) { console.warn(`건너뜀(머리말 없음): ${f}`); return null; }
+      const meta = {};
+      for (const line of m[1].split('\n')) {
+        const i = line.indexOf(':');
+        if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      }
+      return { slug: f.slice(0, -3), title: meta.title, date: meta.date, desc: meta.desc || '', image: meta.image || '', draft: meta.draft === 'true', body: m[2].trim() };
+    })
+    .filter((p) => p && p.title && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.body && !p.draft)
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+const POSTS = loadPosts();
+
+function postHtml(text) {
+  return text.split(/\n{2,}/).map((b) => {
+    if (b.startsWith('## ')) {
+      const [h, ...rest] = b.split('\n');
+      return `<h2>${esc(h.slice(3))}</h2>${rest.length ? '\n' + postHtml(rest.join('\n')) : ''}`;
+    }
+    const lines = b.split('\n');
+    if (lines.every((l) => l.startsWith('- '))) return `<ul>${lines.map((l) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>`;
+    return `<p>${lines.map(esc).join('<br>')}</p>`;
+  }).join('\n');
+}
+
 // ---------- 페이지 템플릿 ----------
 const STYLE = `
 *{box-sizing:border-box;margin:0;padding:0}
@@ -84,6 +117,7 @@ h2{font-size:24px;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid
 .card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
 .card div{padding:18px 20px}.card h3{font-size:18px;margin-bottom:4px}.card p{font-size:13px;color:#7a6a5a}
 .story{background:#fffaf3;border-radius:20px;padding:24px 26px;margin:0 0 28px;max-width:860px;font-size:16px;line-height:1.85;color:#3a2e24}.story p+p{margin-top:10px}
+.story h2{font-size:21px;margin:30px 0 12px}.story ul{margin:12px 0 12px 22px}.story img{width:100%;border-radius:14px;display:block;margin-bottom:20px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
 .photos a{display:block;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.12);background:#ddd}
 .photos img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -120,7 +154,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
 <body>
 <header><div class="in">
   <a class="logo" href="/"><b>DESIGN SOOP</b><small>디자인숲 · 인천 부평 인테리어</small></a>
-  <nav><a href="/">홈</a><a href="/cases/">시공사례</a><a href="/#contact">상담문의</a><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a></nav>
+  <nav><a href="/">홈</a><a href="/cases/">시공사례</a>${POSTS.length ? '<a href="/info/">인테리어 정보</a>' : ''}<a href="/#contact">상담문의</a><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a></nav>
 </div></header>
 <main>
 ${body}
@@ -214,12 +248,74 @@ ${sections}`;
   });
 }
 
+function postPage(p) {
+  const url = `${SITE}/info/${p.slug}.html`;
+  const desc = p.desc || p.body.replace(/^## |^- /gm, '').replace(/\s+/g, ' ').slice(0, 120);
+  const body = `
+<p class="crumb"><a href="/">홈</a> › <a href="/info/">인테리어 정보</a> › ${esc(p.title)}</p>
+<span class="tag">INTERIOR GUIDE</span>
+<h1>${esc(p.title)}</h1>
+<p class="lead">디자인숲 · ${esc(p.date)}</p>
+<article class="story">
+${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}">` : ''}
+${postHtml(p.body)}
+</article>
+<p class="more"><a href="/info/">← 인테리어 정보 더 보기</a> <a href="/cases/">시공사례 보기</a></p>`;
+  const jsonld = [
+    crumbLd([['홈', SITE + '/'], ['인테리어 정보', SITE + '/info/'], [p.title, url]]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: p.title,
+      description: desc,
+      url,
+      datePublished: p.date,
+      image: p.image || undefined,
+      author: { '@type': 'Organization', name: '디자인숲', url: SITE + '/' },
+    },
+  ];
+  return layout({ title: `${p.title} | 디자인숲`, desc, url, image: p.image, body, jsonld });
+}
+
+function infoIndexPage() {
+  const url = `${SITE}/info/`;
+  const body = `
+<p class="crumb"><a href="/">홈</a> › 인테리어 정보</p>
+<span class="tag">INTERIOR GUIDE</span>
+<h1>인테리어 정보</h1>
+<p class="lead">인천 부평 디자인숲이 정리한 인테리어 비용·공사 준비·업종별 안내 글입니다.</p>
+<div class="grid">
+${POSTS.map((p) => `<a class="card" href="/info/${p.slug}.html">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><p>${esc(p.date)}</p></div></a>`).join('\n')}
+</div>`;
+  return layout({
+    title: '인테리어 정보 | 디자인숲 인천·부평 인테리어',
+    desc: `인천 부평 디자인숲이 정리한 인테리어 비용, 공사 준비, 업종별 안내 글 ${POSTS.length}건입니다.`,
+    url, body, jsonld: [crumbLd([['홈', SITE + '/'], ['인테리어 정보', url]])],
+  });
+}
+
+// 첫 화면(index.html)에 최신 글 3개를 직접 적어 넣어 검색엔진이 바로 읽게 함. 글이 없으면 칸을 숨김
+function homeInfo() {
+  if (!POSTS.length) return '';
+  return `<section class="blog reveal" id="info">
+  <div class="wrap">
+    <div class="title-row"><div><h2 class="title">인테리어 정보</h2><div class="title-line"></div></div><a class="more-link" href="/info/">전체 글 보기 →</a></div>
+    <div class="blog-grid">
+${POSTS.slice(0, 3).map((p) => `      <a class="blog-card" href="/info/${p.slug}.html">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<div class="txt"><h3>${esc(p.title)}</h3><div class="desc">${esc(p.desc)}</div><div class="domain">${esc(p.date)}</div></div></a>`).join('\n')}
+    </div>
+  </div>
+</section>
+`;
+}
+
 function sitemap(albums) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     [`${SITE}/`, today, '1.0'],
     [`${SITE}/cases/`, today, '0.9'],
     [`${SITE}/consult/`, today, '0.8'],
+    ...(POSTS.length ? [[`${SITE}/info/`, POSTS[0].date, '0.8']] : []),
+    ...POSTS.map((p) => [`${SITE}/info/${p.slug}.html`, p.date, '0.7']),
     ...albums.map((a) => [`${SITE}/cases/${a.id}.html`, a.date || today, '0.7']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -245,5 +341,18 @@ for (const f of fs.readdirSync(dir)) {
 fs.writeFileSync(path.join(dir, 'style.css'), STYLE.trim() + '\n');
 fs.writeFileSync(path.join(dir, 'index.html'), indexPage(albums));
 for (const a of albums) fs.writeFileSync(path.join(dir, `${a.id}.html`), casePage(a));
+// 인테리어 정보 게시판
+const infoDir = path.join(ROOT, 'info');
+fs.rmSync(infoDir, { recursive: true, force: true });
+if (POSTS.length) {
+  fs.mkdirSync(infoDir, { recursive: true });
+  fs.writeFileSync(path.join(infoDir, 'index.html'), infoIndexPage());
+  for (const p of POSTS) fs.writeFileSync(path.join(infoDir, `${p.slug}.html`), postPage(p));
+}
+const homeFile = path.join(ROOT, 'index.html');
+const home = fs.readFileSync(homeFile, 'utf8');
+const nextHome = home.replace(/(<!-- INFO:START -->\r?\n)[\s\S]*?(<!-- INFO:END -->)/, (_, a, z) => a + homeInfo() + z);
+if (nextHome !== home) fs.writeFileSync(homeFile, nextHome);
+
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap(albums));
-console.log(`시공사례 ${albums.length}건 페이지 생성 완료`);
+console.log(`시공사례 ${albums.length}건, 인테리어 정보 ${POSTS.length}건 페이지 생성 완료`);
