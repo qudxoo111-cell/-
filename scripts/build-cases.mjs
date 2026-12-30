@@ -77,7 +77,7 @@ function loadPosts() {
         const i = line.indexOf(':');
         if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
       }
-      return { slug: f.slice(0, -3), title: meta.title, date: meta.date, desc: meta.desc || '', image: meta.image || '', draft: meta.draft === 'true', body: m[2].trim() };
+      return { slug: f.slice(0, -3), title: meta.title, date: meta.date, desc: meta.desc || '', image: meta.image || '', imageAlt: meta.imageAlt || meta.title, draft: meta.draft === 'true', body: m[2].trim() };
     })
     .filter((p) => p && p.title && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.body && !p.draft)
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
@@ -90,6 +90,8 @@ function postHtml(text) {
       const [h, ...rest] = b.split('\n');
       return `<h2>${esc(h.slice(3))}</h2>${rest.length ? '\n' + postHtml(rest.join('\n')) : ''}`;
     }
+    const img = b.match(/^!\[([^\]]*)\]\((https:\/\/\S+)\)$/);
+    if (img) return `<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" decoding="async"><figcaption>${esc(img[1])}</figcaption></figure>`;
     const lines = b.split('\n');
     if (lines.every((l) => l.startsWith('- '))) return `<ul>${lines.map((l) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>`;
     return `<p>${lines.map(esc).join('<br>')}</p>`;
@@ -117,7 +119,7 @@ h2{font-size:24px;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid
 .card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
 .card div{padding:18px 20px}.card h3{font-size:18px;margin-bottom:4px}.card p{font-size:13px;color:#7a6a5a}
 .story{background:#fffaf3;border-radius:20px;padding:24px 26px;margin:0 0 28px;max-width:860px;font-size:16px;line-height:1.85;color:#3a2e24}.story p+p{margin-top:10px}
-.story h2{font-size:21px;margin:30px 0 12px}.story ul{margin:12px 0 12px 22px}.story img{width:100%;border-radius:14px;display:block;margin-bottom:20px}
+.story h2{font-size:21px;margin:30px 0 12px}.story ul{margin:12px 0 12px 22px}.story figure{margin:22px 0}.story img{width:100%;max-height:520px;object-fit:cover;border-radius:14px;display:block}.story figcaption{font-size:13px;color:#7a6a5a;margin-top:6px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
 .photos a{display:block;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.12);background:#ddd}
 .photos img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -257,7 +259,7 @@ function postPage(p) {
 <h1>${esc(p.title)}</h1>
 <p class="lead">디자인숲 · ${esc(p.date)}</p>
 <article class="story">
-${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}">` : ''}
+${p.image ? `<figure><img src="${esc(p.image)}" alt="${esc(p.imageAlt)}"><figcaption>${esc(p.imageAlt)}</figcaption></figure>` : ''}
 ${postHtml(p.body)}
 </article>
 <p class="more"><a href="/info/">← 인테리어 정보 더 보기</a> <a href="/cases/">시공사례 보기</a></p>`;
@@ -285,7 +287,7 @@ function infoIndexPage() {
 <h1>인테리어 정보</h1>
 <p class="lead">인천 부평 디자인숲이 정리한 인테리어 비용·공사 준비·업종별 안내 글입니다.</p>
 <div class="grid">
-${POSTS.map((p) => `<a class="card" href="/info/${p.slug}.html">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><p>${esc(p.date)}</p></div></a>`).join('\n')}
+${POSTS.map((p) => `<a class="card" href="/info/${p.slug}.html">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy">` : ''}<div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><p>${esc(p.date)}</p></div></a>`).join('\n')}
 </div>`;
   return layout({
     title: '인테리어 정보 | 디자인숲 인천·부평 인테리어',

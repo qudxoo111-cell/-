@@ -2,6 +2,8 @@
 title: 인테리어 견적서에서 꼭 봐야 할 7가지
 date: 2026-12-30
 desc: 인테리어 견적서는 총금액보다 무엇이 포함되고 빠졌는지를 먼저 봐야 합니다. 상가·사무실 공사 계약 전에 확인할 7가지를 정리했습니다.
+image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fcommercial%2FlywjaB2GFfoQoeQQ5qLd%2Ffull%2F1795870872086_02_noseason.jpg?alt=media&token=592ca99b-5971-4544-82c3-e13e97453016
+imageAlt: 디자인숲이 시공한 남양주 노시즌카페 확장공사 완공 모습
 ---
 인테리어 견적서는 총금액보다 '무엇이 포함되고 무엇이 빠졌는지'를 먼저 봐야 합니다. 금액이 낮아 보여도 빠진 항목이 많으면 공사 중에 추가 비용이 생기기 쉽습니다.
 
@@ -10,11 +12,15 @@ desc: 인테리어 견적서는 총금액보다 무엇이 포함되고 빠졌는
 ## 1. '일식'으로만 적힌 항목
 '목공사 일식'처럼 한 줄로만 적혀 있으면 어디까지 해주는지 알기 어렵습니다. 공사 범위와 수량, 단가를 나눠 적어 달라고 요청하세요.
 
+![상가 인테리어 목공사가 진행 중인 디자인숲 현장](https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fpartial%2FTcKZVHRnioLPhNnTt6QY%2Ffull%2F1780043063104_8ngc1ii5.jpg?alt=media&token=ee33798b-474f-4dc6-b9ed-3e61401cd8e1)
+
 ## 2. 철거와 폐기물 처리
 철거비에 폐기물 운반과 처리 비용까지 들어 있는지 확인하세요. 천장이나 바닥을 뜯은 뒤에 손볼 곳이 나올 수도 있으니, 그때 비용을 어떻게 정할지도 미리 이야기해 두는 것이 좋습니다.
 
 ## 3. 자재 이름과 등급
 같은 '타일', '장판'도 제품에 따라 가격 차이가 큽니다. 제조사와 제품명, 두께나 규격이 적혀 있어야 다른 업체 견적과 제대로 비교할 수 있습니다.
+
+![바닥 타일을 시공하고 있는 디자인숲 현장](https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fpartial%2FTcKZVHRnioLPhNnTt6QY%2Ffull%2F1780043045949_x20w1wh0.jpg?alt=media&token=088b8bc0-63ef-4e04-828f-df8321287fea)
 
 ## 4. 전기·설비·냉난방
 상가는 업종에 따라 전기 용량을 늘리거나 급배수, 환기 공사를 해야 할 수 있습니다. 포함인지 별도인지 꼭 구분해 두세요.
