@@ -2369,7 +2369,7 @@ if(typeof blogAdminList!=='undefined'){
 }
 
 if(typeof videoAdminList!=='undefined'){
- const vids=await fetchConstructionVideos();
+ const vids=(await fetchConstructionVideos()).filter(v=>!v.local);
  videoAdminList.innerHTML=vids.length?vids.map((v,i)=>`<div class="admin-list-item"><img class="admin-video-thumb" src="${v.thumb||youtubeThumb(v.videoId)}"><span>${escapeHtml(v.title||'시공영상')}</span><button onclick="deleteConstructionVideo('${v.id||''}',${i})">삭제</button></div>`).join(''):'등록된 시공영상이 없습니다.';
 }
 }
@@ -2616,7 +2616,13 @@ async function fetchConstructionVideos(){
   if(db){
     try{
       const snap=await db.collection('constructionVideos').orderBy('createdAt','desc').get();
-      return snap.docs.map(d=>({id:d.id,...d.data()}));
+      const list=snap.docs.map(d=>({id:d.id,...d.data()}));
+      /* videos/extra.json: 유튜브 쇼츠 자동 추가분 (이미 등록된 영상은 제외) */
+      try{
+        const have=new Set(list.map(v=>v.videoId));
+        const extra=await (await fetch('/videos/extra.json',{cache:'no-cache'})).json();
+        return extra.filter(v=>!have.has(v.videoId)).map(v=>({...v,local:true})).concat(list);
+      }catch(e){console.warn('추가 영상 불러오기 실패',e);return list}
     }catch(e){console.error('시공영상 불러오기 실패',e);return []}
   }
   return JSON.parse(localStorage.getItem('constructionVideos')||'[]');
