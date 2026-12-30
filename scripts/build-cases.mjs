@@ -64,6 +64,8 @@ function loadFromFile(file) {
 }
 
 // ---------- 인테리어 정보 글 (posts/*.md) ----------
+// 날짜가 미래인 글은 그날(한국시간) 새벽 자동 실행 때 공개됩니다.
+const TODAY_KR = process.env.POST_DATE || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function loadPosts() {
   const dir = path.join(ROOT, 'posts');
   if (!fs.existsSync(dir)) return [];
@@ -79,7 +81,7 @@ function loadPosts() {
       }
       return { slug: f.slice(0, -3), title: meta.title, date: meta.date, desc: meta.desc || '', image: meta.image || '', imageAlt: meta.imageAlt || meta.title, draft: meta.draft === 'true', body: m[2].trim() };
     })
-    .filter((p) => p && p.title && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.body && !p.draft)
+    .filter((p) => p && p.title && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.body && !p.draft && p.date <= TODAY_KR)
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 const POSTS = loadPosts();
