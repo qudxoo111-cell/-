@@ -154,7 +154,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
 <body>
 <header><div class="in">
   <a class="logo" href="/"><b>DESIGN SOOP</b><small>디자인숲 · 인천 부평 인테리어</small></a>
-  <nav><a href="/">홈</a><a href="/cases/">시공사례</a>${POSTS.length ? '<a href="/info/">인테리어 정보</a>' : ''}<a href="/#contact">상담문의</a><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a></nav>
+  <nav><a href="/">홈</a><a href="/cases/">시공사례</a><a href="/#contact">상담문의</a><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a>${POSTS.length ? '<a href="/info/">인테리어 정보</a>' : ''}</nav>
 </div></header>
 <main>
 ${body}
@@ -294,19 +294,8 @@ ${POSTS.map((p) => `<a class="card" href="/info/${p.slug}.html">${p.image ? `<im
   });
 }
 
-// 첫 화면(index.html)에 최신 글 3개를 직접 적어 넣어 검색엔진이 바로 읽게 함. 글이 없으면 칸을 숨김
-function homeInfo() {
-  if (!POSTS.length) return '';
-  return `<section class="blog reveal" id="info">
-  <div class="wrap">
-    <div class="title-row"><div><h2 class="title">인테리어 정보</h2><div class="title-line"></div></div><a class="more-link" href="/info/">전체 글 보기 →</a></div>
-    <div class="blog-grid">
-${POSTS.slice(0, 3).map((p) => `      <a class="blog-card" href="/info/${p.slug}.html">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<div class="txt"><h3>${esc(p.title)}</h3><div class="desc">${esc(p.desc)}</div><div class="domain">${esc(p.date)}</div></div></a>`).join('\n')}
-    </div>
-  </div>
-</section>
-`;
-}
+// 첫 화면 메뉴 맨 오른쪽의 게시판 링크. 글이 없으면 숨김
+const infoMenu = POSTS.length ? '<a href="/info/" target="_blank" rel="noopener">인테리어 정보</a>' : '';
 
 function sitemap(albums) {
   const today = new Date().toISOString().slice(0, 10);
@@ -351,7 +340,7 @@ if (POSTS.length) {
 }
 const homeFile = path.join(ROOT, 'index.html');
 const home = fs.readFileSync(homeFile, 'utf8');
-const nextHome = home.replace(/(<!-- INFO:START -->\r?\n)[\s\S]*?(<!-- INFO:END -->)/, (_, a, z) => a + homeInfo() + z);
+const nextHome = home.replace(/(<!-- INFO-MENU -->).*?(<!-- \/INFO-MENU -->)/g, (_, x, z) => x + infoMenu + z);
 if (nextHome !== home) fs.writeFileSync(homeFile, nextHome);
 
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap(albums));
