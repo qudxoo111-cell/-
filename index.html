@@ -1779,8 +1779,9 @@ header{overflow:visible!important;}
 <footer>디자인숲 | 인천광역시 부평구 부평동 910-7 102호 | 대표 임병태 | 전화 010-6481-0856 | 사업자등록번호 689-12-02371<br>© 2026 DESIGN SOOP. All rights reserved.<br><span class="admin-link" onclick="openAdmin()">🔒 관리자 모드</span></footer>
 
 <div class="admin" id="admin"><div class="admin-box"><span class="close-admin" onclick="closeAdmin()">×</span><h2>관리자 모드</h2>
-<div id="loginArea"><input type="password" id="adminPw" placeholder="비밀번호 입력"><button onclick="adminLogin()">접속</button></div>
+<div id="loginArea"><button onclick="adminLogin()">구글 계정으로 로그인</button></div>
 <div id="adminArea" style="display:none">
+<button onclick="adminLogout()">로그아웃</button>
 
 <div class="admin-visitor-stats">
   <h3>방문자 통계</h3>
@@ -1843,6 +1844,7 @@ header{overflow:visible!important;}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* Firebase 설정값 - PC/모바일 동기화 */
 const firebaseConfig={
@@ -1856,10 +1858,12 @@ const firebaseConfig={
 
 let db=null;
 let storage=null;
+let auth=null;
 try{
   firebase.initializeApp(firebaseConfig);
   db=firebase.firestore();
   storage=firebase.storage();
+  auth=firebase.auth();
 }catch(e){
   console.error('Firebase 연결 실패',e);
 }
@@ -1897,9 +1901,33 @@ if(window.matchMedia('(max-width:760px)').matches){document.querySelectorAll('#p
 function openASPage(){document.querySelector('main').style.display='none';document.getElementById('asPage').style.display='block';window.scrollTo(0,0)}
 function closeASPage(){document.querySelector('main').style.display='block';document.getElementById('asPage').style.display='none'}
 
-function openAdmin(){admin.style.display='flex';renderVisitorStats();renderInquiries();renderAdminLists();renderLiveProgressAdminList()}
+function openAdmin(){admin.style.display='flex';if(adminReady)renderAdminAll();else if(auth&&auth.currentUser)adminLogin()}
+function renderAdminAll(){renderVisitorStats();renderInquiries();renderAdminLists();renderLiveProgressAdminList()}
 function closeAdmin(){admin.style.display='none'}
-function adminLogin(){if(adminPw.value==='5420'){loginArea.style.display='none';adminArea.style.display='block';markAdminDevice();renderVisitorStats();renderInquiries();renderAdminLists();renderLiveProgressAdminList()}else alert('비밀번호가 틀렸습니다')}
+let adminReady=false;
+async function adminLogin(){
+  if(!auth){alert('로그인 연결에 실패했습니다. 새로고침 후 다시 시도해주세요.');return}
+  try{
+    if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    await enterAdmin();
+  }catch(e){
+    console.error(e);
+    if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+    if(e.code==='auth/popup-blocked'){alert('팝업이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러주세요.');return}
+    alert('로그인하지 못했습니다. 크롬이나 사파리에서 다시 시도해주세요. ('+(e.code||e.message)+')');
+  }
+}
+/* 실제 권한은 Firebase 규칙이 확인합니다. 여기서는 상담 내역을 읽을 수 있는 계정인지만 봅니다. */
+async function enterAdmin(){
+  try{await db.collection('inquiries').orderBy('createdAt','desc').limit(1).get({source:'server'})}
+  catch(e){
+    if(e.code==='permission-denied'){await auth.signOut();alert('관리자 계정이 아닙니다. 대표 구글 계정으로 로그인해주세요.');return}
+    throw e;
+  }
+  adminReady=true;
+  loginArea.style.display='none';adminArea.style.display='block';markAdminDevice();renderAdminAll();
+}
+async function adminLogout(){adminReady=false;if(auth)await auth.signOut();location.reload()}
 function goHome(){
   try{closeProjectGallery();closeLightbox();closeAdmin();}catch(e){}
   document.querySelector('main').style.display='block';
@@ -1911,10 +1939,10 @@ function firebaseErrorMessage(e){
   const code=(e&&e.code)?e.code:'';
   const msg=(e&&e.message)?e.message:String(e||'알 수 없는 오류');
   if(code.includes('permission-denied')||code.includes('unauthorized')){
-    return 'Firebase 권한 문제입니다. Firestore 규칙과 Storage 규칙을 allow read, write: if true; 로 게시했는지 확인해주세요. 상세: '+code;
+    return '권한이 없습니다. 관리자 모드에서 대표 구글 계정으로 다시 로그인해주세요. 상세: '+code;
   }
   if(code.includes('storage/unauthorized')){
-    return 'Firebase Storage 규칙 문제입니다. Storage > 규칙에서 쓰기 권한을 열고 게시해야 합니다. 상세: '+code;
+    return '사진 저장 권한이 없습니다. 관리자 모드에서 다시 로그인해주세요. 상세: '+code;
   }
   if(code.includes('unavailable')||msg.includes('network')){
     return '네트워크 또는 Firebase 연결 문제입니다. 새로고침 후 다시 시도해주세요. 상세: '+msg;
