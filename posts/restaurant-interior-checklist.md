@@ -1,6 +1,6 @@
 ---
 title: 상가인테리어 식당 공사 전에 확인할 것
-date: 2027-01-02
+date: 2027-01-01
 desc: 식당 인테리어는 홀보다 주방 설비에서 비용 차이가 많이 납니다. 자리 계약 전에 확인할 전기, 가스, 환기, 배수를 정리했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fcommercial%2F4rQPj8QzA7gjjYLYRogT%2Ffull%2F1780019103681_bp3e6chc.jpg?alt=media&token=c57d98b3-58ae-4ff4-959b-58e16e0308d6
 imageAlt: 디자인숲이 시공한 부천 식당 홀

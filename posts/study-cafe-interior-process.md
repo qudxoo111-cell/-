@@ -1,6 +1,6 @@
 ---
 title: 상가인테리어 스터디카페 공사 순서와 준비할 것
-date: 2027-01-01
+date: 2026-12-31
 desc: 스터디카페 인테리어는 좌석 배치와 소음, 콘센트 위치를 먼저 정해야 공사가 꼬이지 않습니다. 공사 순서와 준비할 내용을 정리했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fcommercial%2Fdl7hkKrEU9q7oc1CKb04%2Ffull%2F1780019693695_zzh5gbjm.jpg?alt=media&token=01ac7f63-1903-47c1-b595-50770a741491
 imageAlt: 디자인숲이 시공한 스터디카페 좌석 공간

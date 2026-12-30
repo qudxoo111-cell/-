@@ -1,6 +1,6 @@
 ---
 title: 사무실 인테리어 공간 나누는 방법
-date: 2027-01-03
+date: 2027-01-02
 desc: 사무실 인테리어는 인원보다 일하는 방식에 맞춰 공간을 나눠야 합니다. 회의실, 업무 공간, 로비를 나눌 때 볼 점을 정리했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Foffice%2FcSqr1vquk5VWttXW33oU%2Ffull%2F1784888067936_o3tro3hi.jpg?alt=media&token=1ec835cb-d678-4ae8-b3c9-49fcf0698388
 imageAlt: 디자인숲이 시공한 사무실 유리 복도

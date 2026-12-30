@@ -1,6 +1,6 @@
 ---
 title: 구축 빌라·아파트 리모델링 전에 먼저 볼 것
-date: 2027-01-05
+date: 2027-01-04
 desc: 구축 리모델링은 도배와 바닥보다 누수, 단열, 전기, 배관을 먼저 확인해야 합니다. 순서대로 볼 점을 정리했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fresidential%2FL8tcvx3G1TZrfxWa7sxV%2Ffull%2F1780020640890_910brgjj.jpg?alt=media&token=a8f1eb27-b995-468a-ab20-67d9c2a93308
 imageAlt: 디자인숲이 리모델링한 암사동 구축빌라 거실

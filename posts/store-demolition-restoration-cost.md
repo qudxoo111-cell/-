@@ -1,6 +1,6 @@
 ---
 title: 상가인테리어 철거·원상복구 비용은 무엇으로 정해질까
-date: 2026-12-31
+date: 2026-12-30
 desc: 상가 철거와 원상복구 비용은 면적보다 철거 범위, 폐기물 양, 작업 조건에 크게 좌우됩니다. 견적 받기 전에 확인할 내용을 정리했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fpartial%2FTcKZVHRnioLPhNnTt6QY%2Ffull%2F1780043063104_8ngc1ii5.jpg?alt=media&token=ee33798b-474f-4dc6-b9ed-3e61401cd8e1
 imageAlt: 철거 후 목공사를 준비 중인 디자인숲 상가 현장

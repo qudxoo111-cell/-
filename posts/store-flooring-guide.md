@@ -1,6 +1,6 @@
 ---
 title: 상가인테리어 바닥재 고르는 방법
-date: 2027-01-06
+date: 2027-01-05
 desc: 상가 바닥재는 업종과 물 사용, 청소 방법에 맞춰 골라야 합니다. 타일, 데코타일, 에폭시의 장단점을 비교했습니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fpartial%2FTcKZVHRnioLPhNnTt6QY%2Ffull%2F1780043032981_7or2z0qp.jpg?alt=media&token=96974fe5-e984-4442-802b-946c1ecc2bd3
 imageAlt: 상가 바닥에 대형 타일을 시공하는 모습

@@ -1,6 +1,6 @@
 ---
 title: 상가인테리어 카페 분위기를 바꾸는 조명과 벽 마감
-date: 2027-01-04
+date: 2027-01-03
 desc: 카페 인테리어는 조명 색과 벽 마감만 바꿔도 분위기가 크게 달라집니다. 노시즌카페 확장공사 사진으로 살펴봅니다.
 image: https://firebasestorage.googleapis.com/v0/b/designsoop-8ec07.firebasestorage.app/o/projects%2Fcommercial%2FlywjaB2GFfoQoeQQ5qLd%2Ffull%2F1795870861687_00_noseason.jpg?alt=media&token=554bbbf2-9a55-4f4c-ba22-e4a2af03c55f
 imageAlt: 디자인숲이 시공한 노시즌카페 내부
