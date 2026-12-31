@@ -2151,13 +2151,17 @@ if(page<1||page>totalPages)return;
 renderBlogLocal(blogAllPosts,page);
 document.getElementById('blog').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function renderBlog(){
+/* blog-extra/posts.json: GitHub로 직접 넣은 네이버 블로그 글 (앞쪽에 표시) */
+let blogExtra=[];
+function withBlogExtra(posts){const have=new Set(posts.map(p=>p.url));return blogExtra.filter(x=>!have.has(x.url)).concat(posts)}
+async function renderBlog(){
+ try{blogExtra=await (await fetch('/blog-extra/posts.json',{cache:'no-cache'})).json()}catch(e){console.warn('추가 블로그 글 불러오기 실패',e)}
  if(db){
    db.collection('blogPosts').orderBy('createdAt','desc').onSnapshot(snap=>{
      const posts=snap.docs.map(d=>({id:d.id,...d.data()}));
-     renderBlogLocal(posts);
+     renderBlogLocal(withBlogExtra(posts));
      renderAdminLists();
-   },err=>{console.error(err);renderBlogLocal([])});
+   },err=>{console.error(err);renderBlogLocal(withBlogExtra([]))});
  }else{
    const posts=JSON.parse(localStorage.getItem('blogPosts')||'[]');
    renderBlogLocal(posts);
